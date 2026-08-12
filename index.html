@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi Liahona Vocacional</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#16213E;
+    --panel:#1F3157;
+    --panel2:#243a63;
+    --gold:#E9A23B;
+    --coral:#EF6F53;
+    --cream:#F5F1E6;
+    --muted:#9FB0CE;
+    --sage:#7FA88C;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--ink);
+    color:var(--cream);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .app{width:100%;max-width:560px;}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;letter-spacing:0.14em;text-transform:uppercase;
+    color:var(--gold); margin-bottom:10px;
+  }
+  h1{
+    font-family:'Fraunces',serif;font-weight:700;
+    font-size:clamp(28px,7vw,40px);line-height:1.05;margin:0 0 14px 0;
+  }
+  h1 em{font-style:italic;font-weight:500;color:var(--coral);}
+  p.lede{color:var(--muted);font-size:15.5px;line-height:1.55;margin:0 0 28px 0;}
+  .compass-wrap{display:flex;justify-content:center;margin:0 0 28px 0;}
+  .compass{position:relative;width:150px;height:150px;}
+  .compass svg{width:100%;height:100%;}
+  .needle{transform-origin:75px 75px;transition:transform 0.6s cubic-bezier(.34,1.56,.64,1);}
+  .card{
+    background:var(--panel);border-radius:18px;padding:28px 24px;
+    box-shadow:0 20px 50px -20px rgba(0,0,0,0.5);
+  }
+  button.primary{
+    width:100%;background:var(--coral);color:var(--ink);border:none;
+    font-family:'Inter',sans-serif;font-weight:700;font-size:16px;
+    padding:16px 20px;border-radius:12px;cursor:pointer;
+    transition:transform 0.15s ease, background 0.15s ease;margin-top:6px;
+  }
+  button.primary:hover{background:#f5836a;}
+  button.primary:active{transform:scale(0.98);}
+  button.primary:disabled{opacity:0.35;cursor:not-allowed;}
+  button.primary:focus-visible, .opt:focus-visible, button.ghost:focus-visible{
+    outline:2px solid var(--gold);outline-offset:2px;
+  }
+  button.ghost{
+    width:100%;background:transparent;color:var(--muted);border:1px solid #37507f;
+    font-family:'Inter',sans-serif;font-weight:600;font-size:14px;
+    padding:12px 20px;border-radius:12px;cursor:pointer;margin-top:10px;
+  }
+  .progress-row{display:flex;align-items:center;gap:10px;margin-bottom:22px;}
+  .progress-track{flex:1;height:5px;background:var(--panel2);border-radius:99px;overflow:hidden;}
+  .progress-fill{height:100%;background:var(--gold);border-radius:99px;transition:width 0.4s ease;}
+  .progress-count{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);white-space:nowrap;}
+  .question-cat{
+    font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.12em;
+    text-transform:uppercase;color:var(--sage);margin-bottom:10px;
+  }
+  .question-text{font-family:'Fraunces',serif;font-size:21px;font-weight:600;line-height:1.32;margin:0 0 24px 0;}
+  .opts{display:flex;flex-direction:column;gap:8px;}
+  .opt{
+    display:flex;align-items:center;gap:12px;background:var(--panel2);
+    border:1px solid transparent;border-radius:12px;padding:13px 16px;cursor:pointer;
+    font-size:14.5px;color:var(--cream);text-align:left;
+    transition:border-color 0.15s ease, background 0.15s ease;
+  }
+  .opt:hover{border-color:var(--gold);}
+  .opt .dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--muted);flex-shrink:0;}
+  .opt.selected{background:#2c477a;border-color:var(--gold);}
+  .opt.selected .dot{border-color:var(--gold);background:var(--gold);}
+  .result-name{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--gold);
+    letter-spacing:0.1em;text-transform:uppercase;margin-bottom:6px;
+  }
+  .result-title{font-family:'Fraunces',serif;font-weight:700;font-size:30px;margin:0 0 10px 0;}
+  .result-desc{color:var(--muted);font-size:15px;line-height:1.6;margin-bottom:18px;}
+  .chip-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px;}
+  .chip{font-size:13px;background:var(--panel2);border:1px solid #37507f;padding:7px 12px;border-radius:99px;color:var(--cream);}
+  .bars{display:flex;flex-direction:column;gap:10px;margin:22px 0;}
+  .bar-row{display:grid;grid-template-columns:100px 1fr 32px;align-items:center;gap:10px;}
+  .bar-label{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);}
+  .bar-track{height:9px;background:var(--panel2);border-radius:99px;overflow:hidden;}
+  .bar-fill{height:100%;border-radius:99px;transition:width 0.8s ease;}
+  .bar-val{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);text-align:right;}
+  .note{font-size:13px;color:var(--muted);line-height:1.6;border-top:1px solid #37507f;padding-top:16px;margin-top:20px;}
+  .section-title{
+    font-family:'Fraunces',serif;font-weight:700;font-size:20px;margin:26px 0 4px 0;
+  }
+  .section-sub{color:var(--muted);font-size:13.5px;margin:0 0 16px 0;line-height:1.5;}
+  .prof-card{
+    background:var(--panel2);border:1px solid #37507f;border-radius:14px;
+    padding:18px;margin-bottom:12px;
+  }
+  .prof-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px;}
+  .prof-name{font-family:'Fraunces',serif;font-weight:700;font-size:18px;}
+  .prof-match{
+    font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--ink);
+    background:var(--gold);padding:4px 9px;border-radius:99px;white-space:nowrap;
+  }
+  .prof-blurb{color:var(--muted);font-size:14px;line-height:1.5;margin-bottom:10px;}
+  .prof-question{
+    font-size:13.5px;color:var(--cream);background:var(--ink);border-radius:10px;
+    padding:10px 12px;line-height:1.45;
+  }
+  .prof-question b{color:var(--gold);}
+  .other-profs{
+    display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;
+  }
+  .other-chip{
+    font-size:12px;color:var(--muted);background:var(--panel2);
+    border:1px solid #37507f;padding:6px 10px;border-radius:99px;
+  }
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+  @media (prefers-reduced-motion: reduce){.needle,.progress-fill,.bar-fill{transition:none;}}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+
+<script>
+// ---------- RIASEC categories ----------
+const CATS = {
+  R:{name:"Constructor/a", short:"Realista", color:"#7FA88C", angle:0,
+     desc:"Aprendés haciendo. Te sentís mejor con las manos ocupadas, resolviendo cosas concretas, que sentado/a escuchando teoría."},
+  I:{name:"Explorador/a", short:"Investigador", color:"#6FA8DC", angle:60,
+     desc:"Te mueve la curiosidad. Preguntás \"¿por qué?\" antes que nadie y disfrutás entender cómo funcionan las cosas."},
+  A:{name:"Creador/a", short:"Artístico", color:"#EF6F53", angle:120,
+     desc:"Te expresás mejor creando. El arte, la música o las palabras son tu forma natural de decir lo que pensás y sentís."},
+  S:{name:"Ayudador/a", short:"Social", color:"#E9A23B", angle:180,
+     desc:"Te importa la gente. Notás cuando alguien la está pasando mal y te nace acompañar, enseñar o cuidar."},
+  E:{name:"Líder", short:"Emprendedor", color:"#C77DFF", angle:240,
+     desc:"Te gusta tomar la iniciativa. Organizás, convencés y te sentís cómodo/a al frente de un proyecto o un grupo."},
+  C:{name:"Organizador/a", short:"Convencional", color:"#4DB6AC", angle:300,
+     desc:"El orden te da tranquilidad. Se te da bien seguir un plan, cuidar los detalles y mantener todo en su lugar."}
+};
+
+// ---------- The 7 professionals (Holland codes: primary + secondary) ----------
+const PROFESSIONALS = [
+  {id:"arq", name:"Arquitecto/a", codes:["A","I"],
+   blurb:"Diseña espacios y edificios, combinando creatividad con cálculo técnico.",
+   question:"¿Cómo pasás de una idea dibujada en papel a un edificio real?"},
+  {id:"nut", name:"Nutricionista", codes:["S","E"],
+   blurb:"Ayuda a las personas a mejorar su salud y bienestar a través de la alimentación.",
+   question:"¿Cómo lográs que alguien realmente cambie sus hábitos de comida?"},
+  {id:"ing", name:"Ingeniero/a en Sistemas", codes:["I","R"],
+   blurb:"Diseña y construye programas y sistemas que resuelven problemas reales.",
+   question:"¿Qué problema resolviste con código que te hizo sentir orgulloso/a?"},
+  {id:"med", name:"Médico/a", codes:["I","S"],
+   blurb:"Diagnostica y trata enfermedades, combinando ciencia con cuidado de personas.",
+   question:"¿Cómo decidiste en qué especializarte?"},
+  {id:"abg", name:"Abogada/o", codes:["E","S"],
+   blurb:"Defiende, negocia y representa los intereses de personas o empresas.",
+   question:"¿Cómo te preparás para defender un caso difícil?"},
+  {id:"den", name:"Dentista", codes:["R","S"],
+   blurb:"Cuida la salud bucal combinando trabajo manual preciso con atención a pacientes.",
+   question:"¿Qué parte de tu trabajo es más manual y cuál más de trato con personas?"},
+  {id:"aud", name:"Auditora", codes:["C","E"],
+   blurb:"Revisa que las finanzas de una empresa sean correctas y confiables.",
+   question:"¿Cómo descubrís un error o algo que no cuadra en los números?"}
+];
+
+// ---------- 30 questions, 5 per category, situational phrasing ----------
+const QUESTIONS = [
+  {cat:"R", text:"Prefiero pasar una tarde reparando o construyendo algo, en vez de leyendo sobre el tema."},
+  {cat:"I", text:"Antes de aceptar una idea, necesito entender por qué es cierta."},
+  {cat:"A", text:"Prefiero crear algo original, aunque tarde más, que copiar una fórmula que ya funciona."},
+  {cat:"S", text:"Me doy cuenta cuando alguien necesita ayuda antes de que me lo pida."},
+  {cat:"E", text:"Prefiero proponer una idea y liderarla, aunque implique más responsabilidad."},
+  {cat:"C", text:"Prefiero seguir un método probado antes que improvisar sobre la marcha."},
+
+  {cat:"R", text:"Me siento más seguro/a resolviendo un problema con las manos que explicándolo con palabras."},
+  {cat:"I", text:"Prefiero pasar horas investigando un tema que me interesa, sin que nadie me lo pida."},
+  {cat:"A", text:"Me cuesta seguir instrucciones muy rígidas cuando tengo una idea propia."},
+  {cat:"S", text:"Prefiero trabajar en equipo, aunque tome más tiempo, que hacerlo solo/a más rápido."},
+  {cat:"E", text:"Se me hace fácil convencer a un grupo de hacer algo a mi manera."},
+  {cat:"C", text:"Me siento cómodo/a revisando detalles pequeños que otros pasan por alto."},
+
+  {cat:"R", text:"Disfruto ver resultados concretos e inmediatos de lo que hago."},
+  {cat:"I", text:"Me atrae más analizar datos o causas que dar una opinión rápida."},
+  {cat:"A", text:"Disfruto que lo que hago tenga un estilo que se reconozca como mío."},
+  {cat:"S", text:"Disfruto explicarle algo a alguien hasta que lo entiende de verdad."},
+  {cat:"E", text:"Disfruto tomar decisiones rápidas cuando nadie más se anima a hacerlo."},
+  {cat:"C", text:"Disfruto organizar información en tablas, listas o categorías claras."},
+
+  {cat:"R", text:"Elegiría trabajar al aire libre o en movimiento antes que sentado/a todo el día."},
+  {cat:"I", text:"Disfruto encontrar el patrón o la lógica detrás de algo complicado."},
+  {cat:"A", text:"Elegiría expresar una idea con imágenes, sonido o palabras antes que con números."},
+  {cat:"S", text:"Elegiría un trabajo donde converso con personas todo el día, antes que uno donde trabajo solo/a."},
+  {cat:"E", text:"Elegiría empezar mi propio proyecto antes que seguir el plan de alguien más."},
+  {cat:"C", text:"Elegiría un trabajo con reglas y procesos claros antes que uno sin estructura."},
+
+  {cat:"R", text:"Me interesa más cómo funciona una máquina que cómo se organiza una empresa."},
+  {cat:"I", text:"Elegiría un problema difícil de resolver antes que uno fácil y repetitivo."},
+  {cat:"A", text:"Me importa más que algo se vea o se sienta bien que solo que funcione."},
+  {cat:"S", text:"Me importa más el bienestar de las personas que tengo cerca que ganar una discusión."},
+  {cat:"E", text:"Me motiva más el reto de crecer o ganar que la seguridad de lo conocido."},
+  {cat:"C", text:"Me importa que las cuentas o los datos cuadren exactamente."}
+];
+
+const SCALE = [
+  {v:1, l:"Nada como yo"},
+  {v:2, l:"Poco como yo"},
+  {v:3, l:"Más o menos"},
+  {v:4, l:"Bastante como yo"},
+  {v:5, l:"Totalmente como yo"}
+];
+
+// ---------- State ----------
+let state = {screen:"intro", index:0, answers:new Array(QUESTIONS.length).fill(null)};
+
+function scores(){
+  const s = {R:0,I:0,A:0,S:0,E:0,C:0};
+  QUESTIONS.forEach((q,i)=>{
+    const a = state.answers[i];
+    if(a) s[q.cat]+=a;
+  });
+  return s;
+}
+
+function matchedProfessionals(s){
+  const withScore = PROFESSIONALS.map(p=>{
+    const [primary, secondary] = p.codes;
+    const m = s[primary]*1.5 + s[secondary]*1;
+    return Object.assign({}, p, {matchScore:m});
+  });
+  withScore.sort((a,b)=>b.matchScore-a.matchScore);
+  return withScore;
+}
+
+// ---------- Render ----------
+function render(){
+  const app = document.getElementById('app');
+  if(state.screen==="intro") app.innerHTML = renderIntro();
+  else if(state.screen==="quiz") app.innerHTML = renderQuiz();
+  else app.innerHTML = renderResults();
+  attachHandlers();
+}
+
+function compassSVG(activeCat, size){
+  size = size||150;
+  const c = size/2, r = c-14;
+  let needleAngle = -90;
+  if(activeCat) needleAngle = CATS[activeCat].angle - 90;
+  let ticks = "";
+  Object.keys(CATS).forEach(k=>{
+    const a = (CATS[k].angle - 90) * Math.PI/180;
+    const x = c + Math.cos(a)*(r-2);
+    const y = c + Math.sin(a)*(r-2);
+    ticks += `<circle cx="${x}" cy="${y}" r="4" fill="${CATS[k].color}" opacity="${activeCat===k?1:0.55}"/>`;
+  });
+  return `<svg viewBox="0 0 ${size} ${size}">
+    <circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="#37507f" stroke-width="1.5"/>
+    <circle cx="${c}" cy="${c}" r="${r-24}" fill="none" stroke="#2b4270" stroke-width="1"/>
+    ${ticks}
+    <g class="needle" style="transform:rotate(${needleAngle}deg)">
+      <polygon points="${c},${c-r+18} ${c-6},${c} ${c+6},${c}" fill="${activeCat?CATS[activeCat].color:'#EF6F53'}"/>
+      <polygon points="${c},${c+r-18} ${c-4},${c} ${c+4},${c}" fill="#37507f"/>
+      <circle cx="${c}" cy="${c}" r="5" fill="#F5F1E6"/>
+    </g>
+  </svg>`;
+}
+
+function renderIntro(){
+  return `
+  <div class="eyebrow">Grupo de jóvenes · Orientación vocacional</div>
+  <h1>Encontrá tu <em>Liahona</em> vocacional</h1>
+  <p class="lede">30 frases sobre cómo actuás en situaciones concretas. Al final vas a ver tu perfil y con cuáles de los 7 profesionales invitados tiene más sentido que converses hoy. Respondé con sinceridad — te toma unos 8 a 10 minutos.</p>
+  <div class="compass-wrap"><div class="compass">${compassSVG(null)}</div></div>
+  <div class="card"><button class="primary" id="start-btn">Empezar</button></div>
+  `;
+}
+
+function renderQuiz(){
+  const q = QUESTIONS[state.index];
+  const total = QUESTIONS.length;
+  const pct = Math.round(((state.index)/total)*100);
+  const current = state.answers[state.index];
+  let optsHtml = "";
+  SCALE.forEach(opt=>{
+    const sel = current===opt.v ? "selected":"";
+    optsHtml += `<button class="opt ${sel}" data-val="${opt.v}"><span class="dot"></span><span>${opt.l}</span></button>`;
+  });
+  return `
+  <div class="progress-row">
+    <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+    <div class="progress-count">${state.index+1} / ${total}</div>
+  </div>
+  <div class="card">
+    <div class="question-cat">${CATS[q.cat].short}</div>
+    <div class="question-text">${q.text}</div>
+    <div class="opts" role="radiogroup">${optsHtml}</div>
+    <button class="primary" id="next-btn" ${current===null?"disabled":""}>${state.index===total-1?"Ver resultado":"Siguiente"}</button>
+    ${state.index>0 ? `<button class="ghost" id="back-btn">Atrás</button>` : ``}
+  </div>
+  `;
+}
+
+function renderResults(){
+  const s = scores();
+  const max = 25; // 5 questions * 5
+  const ranked = Object.keys(s).sort((a,b)=>s[b]-s[a]);
+  const top = ranked[0];
+  const second = ranked[1];
+
+  let barsHtml = "";
+  ranked.forEach(k=>{
+    const pct = Math.round((s[k]/max)*100);
+    barsHtml += `<div class="bar-row">
+      <div class="bar-label">${CATS[k].short}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${CATS[k].color}"></div></div>
+      <div class="bar-val">${s[k]}</div>
+    </div>`;
+  });
+
+  const matched = matchedProfessionals(s);
+  const recommended = matched.slice(0,2);
+  const others = matched.slice(2);
+
+  let recHtml = recommended.map(p=>{
+    const codeLabel = p.codes.map(c=>CATS[c].short).join(" + ");
+    return `<div class="prof-card">
+      <div class="prof-top">
+        <div class="prof-name">${p.name}</div>
+        <div class="prof-match">${codeLabel}</div>
+      </div>
+      <div class="prof-blurb">${p.blurb}</div>
+      <div class="prof-question">Preguntale: <b>"${p.question}"</b></div>
+    </div>`;
+  }).join("");
+
+  let othersHtml = others.map(p=>`<span class="other-chip">${p.name}</span>`).join("");
+
+  return `
+  <div class="compass-wrap"><div class="compass">${compassSVG(top)}</div></div>
+  <div class="card">
+    <div class="result-name">Tu perfil principal</div>
+    <div class="result-title">${CATS[top].name}</div>
+    <div class="result-desc">${CATS[top].desc}</div>
+
+    <div class="result-name">También se nota en vos</div>
+    <p class="result-desc" style="margin-bottom:6px">${CATS[second].name} — ${CATS[second].desc}</p>
+
+    <div class="bars">${barsHtml}</div>
+
+    <div class="section-title">Con quién conversar hoy</div>
+    <p class="section-sub">Según tu perfil, estos 2 profesionales son los que más se relacionan con lo que te gusta. Elegí a ambos para tus entrevistas.</p>
+    ${recHtml}
+
+    <div class="section-title" style="font-size:15px;margin-top:20px;">También están disponibles</div>
+    <div class="other-profs">${othersHtml}</div>
+
+    <button class="ghost" id="restart-btn" style="margin-top:20px">Volver a empezar</button>
+
+    <p class="note">Este resultado es un punto de partida para la conversación, no una decisión definitiva. Está bien que el resultado no calce exactamente con lo que ya tenías en mente — eso también es información útil para la charla con el profesional.</p>
+  </div>
+  `;
+}
+
+// ---------- Handlers ----------
+function attachHandlers(){
+  const startBtn = document.getElementById('start-btn');
+  if(startBtn) startBtn.onclick = ()=>{ state.screen="quiz"; state.index=0; render(); };
+
+  document.querySelectorAll('.opt').forEach(el=>{
+    el.onclick = ()=>{ state.answers[state.index] = parseInt(el.dataset.val,10); render(); };
+  });
+
+  const nextBtn = document.getElementById('next-btn');
+  if(nextBtn) nextBtn.onclick = ()=>{
+    if(state.index < QUESTIONS.length-1){ state.index++; render(); }
+    else { state.screen="results"; render(); }
+  };
+
+  const backBtn = document.getElementById('back-btn');
+  if(backBtn) backBtn.onclick = ()=>{ state.index--; render(); };
+
+  const restartBtn = document.getElementById('restart-btn');
+  if(restartBtn) restartBtn.onclick = ()=>{
+    state = {screen:"intro", index:0, answers:new Array(QUESTIONS.length).fill(null)};
+    render();
+  };
+}
+
+render();
+</script>
+</body>
+</html>
